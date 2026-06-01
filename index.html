@@ -594,7 +594,7 @@ function tipField(tip, field) {
 function renderTipCard(tip){
   const st=tip.status||'active';
   const showMP=st==='active'&&tip.master_level>85&&!tip._masterPromptDismissed;
-  const fl=tip.focus_drill?'<span class="drill-tag">重点练</span>':tip.focus?'<span class="focus-tag">重点关注</span>':'';
+  const fl=tip.focus_drill?`<span class="drill-tag">${T('重点练','Practice')}</span>`:tip.focus?`<span class="focus-tag">${T('重点关注','Key Focus')}</span>`:'';
   return `<article class="card tip-card tip-card--${st}" data-id="${tip.id}">
     ${showMP?`<div class="tip-master-prompt" data-tip-id="${tip.id}"><span>${currentLang==='en'?"You've been consistent here — mark as mastered?":'你在这条表现很稳定，要标记为已掌握吗？'}</span><button type="button" class="tip-prompt-btn" data-action="confirm-mastered">${currentLang==='en'?'Yes':'确认'}</button><button type="button" class="tip-prompt-btn subtle" data-action="dismiss-prompt">${currentLang==='en'?'Later':'稍后'}</button></div>`:''}
     <div class="tip-card-top">
@@ -681,7 +681,7 @@ function runPreview(){
   prev.innerHTML=`<div class="speech-preview-title">${T('previewTitle',previewLines.length)}</div>${previewLines.map(l=>`<div class="preview-line"><span class="preview-meta">${esc(l.rawLabel||[l.speaker,l.time].filter(Boolean).join(' '))}</span><span class="preview-text">${esc(l.text)}</span></div>`).join('')}`;
   $('analyze-btn').classList.remove('hidden');st.textContent=T('previewDone');st.classList.add('success');
 }
-function statusCls(s){if(s==='好')return 'status-good';if(s==='需改进')return 'status-bad';return 'status-mid';}
+function statusCls(s){if(s==='好'||s==='Good') return 'status-good';if(s==='需改进'||s==='Needs Work') return 'status-bad';return 'status-mid';}
 function buildRegressionHtml(analysis){
   return (analysis.tip_adjustments||[]).filter(adj=>{if((adj.delta||0)>=0)return false;const tip=appData.tips.find(t=>t.id===adj.tip_id);return tip&&tip.status==='mastered'&&!dismissedMasteredAlerts.has(tip.id);})
     .map(adj=>{const tip=appData.tips.find(t=>t.id===adj.tip_id);return `<div class="mastered-regression-bar" data-tip-id="${tip.id}"><span>${T('masteredReg',esc(tip.title))}</span><div class="regression-actions"><button type="button" class="btn btn-sm primary" data-action="reactivate">${currentLang==='en'?'Reactivate':'重新激活'}</button><button type="button" class="btn btn-sm" data-action="keep-mastered">${currentLang==='en'?'Keep Mastered':'保持已掌握'}</button></div></div>`;}).join('');
