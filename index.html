@@ -362,6 +362,62 @@ const PATTERN_SYSTEM_PROMPT = `你是一个职场发言教练，以下是用户�
 }
 只输出JSON，不要其他文字。`;
 
+const SYSTEM_PROMPT_EN = `You are a professional workplace speaking coach.
+The user will paste a meeting transcript. Analyze it across the following 9 dimensions:
+
+1. Filler words (maybe/should/if/understand/like/you know/then/not sure if I can)
+2. Questioning style (asking questions to express opinions vs. stating position first then asking directly)
+3. Stance expression (is the opinion stated clearly, or hidden inside a question)
+4. Topic closure (does the speaker actively summarize conclusions)
+5. Authority (does the speaker follow up, or just stop after speaking)
+6. Opening control (does the speaker set the tone, establish boundaries)
+7. Speaking space allocation (does the speaker invite key people to share views)
+8. Consensus building (does the speaker's judgment become the meeting conclusion)
+9. Disagreement handling (does the speaker clearly state position and reasoning when there's conflict)
+
+Return a JSON object with this exact structure:
+{
+  "dimensions": [
+    {
+      "id": dimension number (1-9),
+      "name": "dimension name in English",
+      "score": score (1-5),
+      "status": "Good/Average/Needs Work",
+      "issues": [{"quote": "exact quote from transcript", "suggestion": "rewrite suggestion"}],
+      "highlights": [{"quote": "exact quote from transcript", "comment": "coaching note"}]
+    }
+  ],
+  "overall_score": overall score (1-5),
+  "biggest_win": "the single best thing this speaker did",
+  "top_issue": "the single most important thing to improve",
+  "next_focus": "the one thing to focus on next meeting",
+  "tip_adjustments": [
+    {"tip_id": corresponding tip id, "delta": mastery change (-10 to +15), "reason": "reason"}
+  ],
+  "suggested_tips": [
+    {"title": "title", "category": "category", "detail": "description", "example_bad": "bad example", "example_good": "good example", "reason": "why suggest this"}
+  ]
+}
+
+dimensions must contain exactly 9 items with id 1-9. tip_adjustments should cover the main tips relevant to this session.
+
+For suggested_tips: review the current transcript, the user's history, and the existing tips list. Only suggest new tips if the same problem appears across multiple sessions (i.e., a stable habit worth tracking). Do not suggest tips already in the list: {TIP_TITLES}. Max 2 suggestions. Return empty array [] if nothing new.
+
+Return JSON only. No other text.`;
+
+const PATTERN_SYSTEM_PROMPT_EN = `You are a workplace speaking coach. Below are the user's speaking analysis records from multiple meetings. Summarize their speaking patterns and return a JSON object:
+{
+  "best_scenario": "one sentence: when does this person speak best",
+  "weak_scenario": "one sentence: when do they tend to hold back",
+  "strongest_phase": "which part of meetings is their speech most powerful (opening/middle/closing)",
+  "pattern_summary": "overall speaking pattern summary (under 80 words)",
+  "top3_strengths": ["three most consistent strengths"],
+  "top3_blindspots": ["three blind spots to break through"],
+  "next_30days": "the single most important thing to focus on in the next 30 days"
+}
+Return JSON only. No other text.`;
+
+
 
 // ── 工具函数 ──────────────────────────────────────────────────────
 function $(id){return document.getElementById(id);}
@@ -439,7 +495,13 @@ function deleteSessionFromData(data,sessionId){
 
 
 // ── API ───────────────────────────────────────────────────────────
-function buildSystemPrompt(tipTitles){return SYSTEM_PROMPT_BASE.replace('{TIP_TITLES}',tipTitles.length?tipTitles.join('、'):'（暂无）');}
+function buildSystemPrompt(tipTitles){
+  if(currentLang==='en'){
+    const list=tipTitles.length?tipTitles.join(', '):'(none)';
+    return SYSTEM_PROMPT_EN.replace('{TIP_TITLES}',list);
+  }
+  return SYSTEM_PROMPT_BASE.replace('{TIP_TITLES}',tipTitles.length?tipTitles.join('、'):'（暂无）');
+}
 
 async function callDeepSeek(apiKey,messages){
   const res=await fetch('https://api.deepseek.com/chat/completions',{
@@ -465,7 +527,9 @@ function parseJsonResponse(raw){
 }
 async function analyzeTranscript(apiKey,transcript,history,tipTitles){
   if(!apiKey||!apiKey.trim())throw new Error(T('errNoKey'));
-  const payload={本次会议记录:transcript,历史分析记录:history||[],现有tips列表:tipTitles||[]};
+  const payload=currentLang==='en'
+    ?{current_transcript:transcript,history:history||[],existing_tips:tipTitles||[]}
+    :{本次会议记录:transcript,历史分析记录:history||[],现有tips列表:tipTitles||[]};
   const content=await callDeepSeek(apiKey,[{role:'system',content:buildSystemPrompt(tipTitles)},{role:'user',content:JSON.stringify(payload,null,2)}]);
   const result=parseJsonResponse(content);
   if(!Array.isArray(result.suggested_tips))result.suggested_tips=[];
@@ -474,7 +538,7 @@ async function analyzeTranscript(apiKey,transcript,history,tipTitles){
 async function analyzePattern(apiKey,sessions){
   if(!apiKey||!apiKey.trim())throw new Error(T('errNoKey'));
   const payload=sessions.map(s=>({date:s.date,meetingName:s.meetingName,overall_score:s.overall_score,analysis:s.analysis}));
-  const content=await callDeepSeek(apiKey,[{role:'system',content:PATTERN_SYSTEM_PROMPT},{role:'user',content:JSON.stringify(payload,null,2)}]);
+  const content=await callDeepSeek(apiKey,[{role:'system',content:currentLang==='en'?PATTERN_SYSTEM_PROMPT_EN:PATTERN_SYSTEM_PROMPT},{role:'user',content:JSON.stringify(payload,null,2)}]);
   return parseJsonResponse(content);
 }
 
