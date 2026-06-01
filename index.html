@@ -727,7 +727,7 @@ async function runAnalyze(){
   try{
     const config=loadConfig();
     const history=(appData.sessions||[]).map(s=>({date:s.date,meeting_name:s.meetingName,dimensions:(s.analysis&&s.analysis.dimensions||[]).map(d=>({name:d.name,score:d.score,issues:(d.issues||[]).map(i=>({quote:i.quote}))})) }));
-    const tipTitles=appData.tips.map(t=>t.title);
+    const tipTitles=appData.tips.map(t=>(currentLang==='en'&&t.title_en)?t.title_en:t.title);
     const analysis=await analyzeTranscript(config.apiKey,analysisText,history,tipTitles);
     const session=applyAnalysisToData(appData,analysis,meetingName,{speakers:sel,my_lines_count:myLines.length});
     saveData(appData);ignoredSuggestions.clear();dismissedMasteredAlerts.clear();
