@@ -727,7 +727,7 @@ async function runAnalyze(){
   try{
     const config=loadConfig();
     const history=(appData.sessions||[]).map(s=>({date:s.date,meeting_name:s.meetingName,dimensions:(s.analysis&&s.analysis.dimensions||[]).map(d=>({name:d.name,score:d.score,issues:(d.issues||[]).map(i=>({quote:i.quote}))})) }));
-    const tipTitles=appData.tips.map(t=>(currentLang==='en'&&t.title_en)?t.title_en:t.title);
+    const tipTitles=appData.tips.map(t=>t.title);
     const analysis=await analyzeTranscript(config.apiKey,analysisText,history,tipTitles);
     const session=applyAnalysisToData(appData,analysis,meetingName,{speakers:sel,my_lines_count:myLines.length});
     saveData(appData);ignoredSuggestions.clear();dismissedMasteredAlerts.clear();
@@ -971,15 +971,42 @@ function init(){
   $('save-key-btn').addEventListener('click',saveApiKey);
   $('clear-data-btn').addEventListener('click',clearAllData);
   $('modal-cancel-btn').addEventListener('click',closeTipEditModal);
-  $('modal-confirm-btn').addEventListener('click',()=>{
-    const fields={title:$('modal-tip-title').value.trim(),category:$('modal-tip-category').value.trim()||'其他',detail:$('modal-tip-detail').value.trim(),example_bad:$('modal-tip-bad').value.trim(),example_good:$('modal-tip-good').value.trim()};
+  $('modal-confirm-btn').addEventListener('click',async ()=>{
+    const fields={title:$('modal-tip-title').value.trim(),category:$('modal-tip-category').value.trim()||(currentLang==='en'?'Other':'其他'),detail:$('modal-tip-detail').value.trim(),example_bad:$('modal-tip-bad').value.trim(),example_good:$('modal-tip-good').value.trim()};
     if(!fields.title){alert(T('alertFillTitle'));return;}
     const maxId=appData.tips.reduce((m,t)=>Math.max(m,t.id),0);
-    appData.tips.push({id:maxId+1,priority:3,master_level:0,focus:false,status:'active',focus_drill:false,...fields});
+    const newTip={id:maxId+1,priority:3,master_level:0,focus:false,status:'active',focus_drill:false,...fields};
+    // if entered in EN, move fields to _en and leave ZH blank for translation; if ZH, leave as is and translate to _en
+    if(currentLang==='en'){
+      newTip.title_en=fields.title; newTip.category_en=fields.category;
+      newTip.detail_en=fields.detail; newTip.example_bad_en=fields.example_bad; newTip.example_good_en=fields.example_good;
+      newTip.title=''; newTip.category=''; newTip.detail=''; newTip.example_bad=''; newTip.example_good='';
+    }
+    appData.tips.push(newTip);
     if(pendingSuggestedEdit&&pendingSuggestedEdit._index!==undefined)ignoredSuggestions.add(pendingSuggestedEdit._index);
     saveData(appData);closeTipEditModal();renderTips();
     const resultEl=$('analysis-result');
     if(!resultEl.classList.contains('hidden')){const last=appData.sessions&&appData.sessions[0]&&appData.sessions[0].analysis;if(last)renderAnalysisResult(last,null,{speakers:appData.sessions[0].speakers,my_lines_count:appData.sessions[0].my_lines_count});}
+    // auto-translate in background
+    try{
+      const config=loadConfig();if(!config.apiKey)return;
+      const src=currentLang==='en'
+        ?{title:fields.title,category:fields.category,detail:fields.detail,example_bad:fields.example_bad,example_good:fields.example_good}
+        :{title:fields.title,category:fields.category,detail:fields.detail,example_bad:fields.example_bad,example_good:fields.example_good};
+      const targetLang=currentLang==='en'?'Chinese':'English';
+      const prompt=`Translate the following tip fields into ${targetLang}. Return JSON only with the same keys.\n${JSON.stringify(src)}`;
+      const raw=await callDeepSeek(config.apiKey,[{role:'user',content:prompt}]);
+      const translated=parseJsonResponse(raw);
+      const tip=appData.tips.find(t=>t.id===newTip.id);if(!tip)return;
+      if(currentLang==='en'){
+        tip.title=translated.title||''; tip.category=translated.category||''; tip.detail=translated.detail||'';
+        tip.example_bad=translated.example_bad||''; tip.example_good=translated.example_good||'';
+      }else{
+        tip.title_en=translated.title||''; tip.category_en=translated.category||''; tip.detail_en=translated.detail||'';
+        tip.example_bad_en=translated.example_bad||''; tip.example_good_en=translated.example_good||'';
+      }
+      saveData(appData);renderTips();
+    }catch(e){console.warn('Auto-translate failed:',e);}
   });
   $('tip-edit-modal').querySelector('.modal-backdrop').addEventListener('click',closeTipEditModal);
   renderTips();
