@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>影响力教练</title>
+  <style>
+* { box-sizing: border-box; margin: 0; padding: 0; scrollbar-width: thin; scrollbar-color: #e0e0e8 transparent; }
+*::-webkit-scrollbar { width: 6px; height: 6px; }
+*::-webkit-scrollbar-track { background: transparent; }
+*::-webkit-scrollbar-thumb { background: #e0e0e8; border-radius: 3px; }
+*::-webkit-scrollbar-thumb:hover { background: #c8c8d4; }
+html, body { min-height: 100%; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; font-size: 13px; color: #111111; background: #f4f4f6; overflow-x: hidden; }
+body { display: flex; flex-direction: column; min-height: 100vh; }
+.app-header { padding: 10px 14px 8px; background: #ffffff; border-bottom: 0.5px solid #e0e0e8; }
+.app-header h1 { font-size: 16px; font-weight: 600; color: #111111; }
+.tab-bar { display: flex; background: #ffffff; border-bottom: 0.5px solid #e0e0e8; }
+.tab-btn { flex: 1; padding: 8px 4px; border: none; background: transparent; color: #888888; font-size: 12px; cursor: pointer; border-bottom: 2px solid transparent; }
+.tab-btn:hover { color: #111111; }
+.tab-btn.active { color: #5e6ad2; border-bottom-color: #5e6ad2; }
+.tab-content { flex: 1 1 auto; padding: 10px 12px 16px; background: #f4f4f6; }
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+.card { background: #ffffff; border: 0.5px solid #e0e0e8; border-radius: 8px; padding: 10px 12px; margin-bottom: 8px; }
+.tips-list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.tip-card { cursor: pointer; user-select: none; padding: 10px 12px; margin-bottom: 0; }
+.tip-card.expanded { grid-column: 1 / -1; }
+.tip-row1 { display: flex; align-items: flex-start; gap: 6px; margin-bottom: 6px; }
+.tip-row1 .tip-title { flex: 1; min-width: 0; font-size: 12px; font-weight: 500; line-height: 1.35; }
+.tip-inline-good { font-size: 11px; color: #16a34a; line-height: 1.4; margin: 0 0 6px 0; }
+.tip-row2 { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-bottom: 6px; min-height: 18px; }
+.tip-row3 { display: flex; align-items: center; gap: 6px; }
+.tip-row3 .mastery-bar-wrap { flex: 1; min-width: 0; }
+.priority-badge { flex-shrink: 0; font-size: 10px; font-weight: 600; padding: 2px 6px; border-radius: 4px; }
+.priority-5 { background: #ede9fe; color: #5b21b6; }
+.priority-4 { background: #fce7f3; color: #9d174d; }
+.priority-3 { background: #e0f2fe; color: #0369a1; }
+.priority-2 { background: #f1f5f9; color: #64748b; }
+.priority-1 { background: #f8fafc; color: #94a3b8; }
+.category-tag { font-size: 10px; color: #64748b; background: #f1f5f9; padding: 1px 5px; border-radius: 3px; }
+.focus-tag { font-size: 10px; color: #dc2626; background: #fef2f2; padding: 1px 6px; border-radius: 3px; }
+.mastery-bar-wrap { flex: 1; min-width: 80px; height: 6px; background: #ede9fe; border-radius: 3px; overflow: hidden; }
+.mastery-bar { height: 100%; background: #5e6ad2; border-radius: 3px; transition: width 0.3s; }
+.mastery-text { font-size: 10px; color: #888888; min-width: 28px; text-align: right; }
+.tip-detail { display: none; margin-top: 10px; padding-top: 10px; border-top: 0.5px solid #e0e0e8; font-size: 12px; line-height: 1.5; color: #888888; }
+.tip-card.expanded .tip-detail { display: block; }
+.tip-detail p { margin-bottom: 6px; }
+.tip-detail .label { color: #888888; font-size: 11px; }
+.example-bad { color: #dc2626; }
+.example-good { color: #16a34a; }
+.field-label { display: block; font-size: 12px; color: #888888; margin-bottom: 4px; margin-top: 8px; }
+.field-label:first-child { margin-top: 0; }
+.text-input, .textarea { width: 100%; background: #ffffff; border: 0.5px solid #e0e0e8; border-radius: 6px; color: #111111; padding: 8px 10px; font-size: 13px; font-family: inherit; }
+.text-input::placeholder, .textarea::placeholder { color: #94a3b8; }
+.text-input:focus, .textarea:focus { outline: none; border-color: #5e6ad2; }
+.textarea { resize: vertical; min-height: 120px; }
+.btn { margin-top: 10px; padding: 8px 16px; border: 0.5px solid #e0e0e8; border-radius: 6px; background: #ffffff; color: #111111; font-size: 13px; cursor: pointer; width: 100%; }
+.btn:hover { background: #f4f4f6; }
+.btn.primary { background: #5e6ad2; color: #ffffff; border-color: #5e6ad2; font-weight: 600; }
+.btn.primary:hover { background: #4f46e5; border-color: #4f46e5; }
+.btn.primary:disabled { opacity: 0.6; cursor: not-allowed; }
+.btn.danger { background: #fef2f2; color: #dc2626; border-color: #fecaca; }
+.btn.danger:hover { background: #fee2e2; }
+.status-text { font-size: 12px; color: #888888; margin-top: 6px; min-height: 18px; }
+.status-text.error { color: #dc2626; }
+.status-text.success { color: #16a34a; }
+.status-text.warn { color: #0369a1; }
+.analysis-result { margin-top: 12px; }
+.analysis-result.hidden, .session-detail.hidden { display: none; }
+.score-hero { text-align: center; padding: 16px; margin-bottom: 10px; }
+.score-hero .score-num { font-size: 48px; font-weight: 700; color: #5e6ad2; line-height: 1; }
+.score-hero .score-label { font-size: 12px; color: #888888; margin-top: 4px; }
+.highlight-box { padding: 10px; border-radius: 6px; margin-bottom: 8px; font-size: 12px; line-height: 1.5; }
+.highlight-box.win { background: #f0fdf4; border-left: 3px solid #16a34a; color: #15803d; }
+.highlight-box.issue { background: #fef2f2; border-left: 3px solid #dc2626; color: #dc2626; }
+.highlight-box.next { background: #f0f9ff; border-left: 3px solid #0284c7; color: #0369a1; font-weight: 600; }
+.dim-card { margin-bottom: 6px; }
+.dim-header { display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+.dim-name { font-weight: 500; color: #111111; }
+.dim-score { font-size: 12px; }
+.status-good { color: #16a34a; }
+.status-mid { color: #0369a1; }
+.status-bad { color: #dc2626; }
+.dim-body { display: none; margin-top: 8px; font-size: 12px; color: #888888; }
+.dim-card.expanded .dim-body { display: block; }
+.issue-item, .highlight-item { margin-bottom: 8px; padding: 6px 8px; background: #f4f4f6; border-radius: 4px; border: 0.5px solid #e0e0e8; }
+.stat-card { display: flex; justify-content: space-between; align-items: center; }
+.stat-label { color: #888888; font-size: 12px; }
+.stat-value { font-size: 28px; font-weight: 700; color: #5e6ad2; }
+.section-block { margin-top: 12px; }
+.section-title { font-size: 12px; font-weight: 600; color: #111111; margin-bottom: 6px; }
+.section-title.good { color: #16a34a; }
+.section-title.bad { color: #dc2626; }
+.mini-list { list-style: none; }
+.mini-list li { padding: 6px 8px; background: #ffffff; border: 0.5px solid #e0e0e8; border-radius: 6px; margin-bottom: 4px; font-size: 12px; color: #111111; }
+.mini-list li.empty { color: #888888; background: transparent; border: none; padding-left: 0; }
+#score-chart { width: 100%; max-width: 100%; background: #ffffff; border: 0.5px solid #e0e0e8; border-radius: 8px; display: block; }
+.session-list { list-style: none; }
+.session-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 10px; background: #ffffff; border: 0.5px solid #e0e0e8; border-radius: 6px; margin-bottom: 4px; cursor: pointer; font-size: 12px; color: #111111; }
+.session-item-main { flex: 1; min-width: 0; }
+.session-item-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.session-delete-btn { width: 22px; height: 22px; padding: 0; border: none; border-radius: 4px; background: transparent; color: #94a3b8; font-size: 18px; line-height: 1; cursor: pointer; }
+.session-delete-btn:hover { background: #fef2f2; color: #dc2626; }
+.session-item:hover { background: #f4f4f6; }
+.session-item.active { border-color: #5e6ad2; box-shadow: 0 0 0 1px #5e6ad2; }
+.session-date { color: #888888; font-size: 11px; }
+.session-score { font-weight: 600; color: #5e6ad2; }
+.session-detail { margin-top: 10px; padding: 10px; background: #ffffff; border: 0.5px solid #e0e0e8; border-radius: 8px; }
+.hint { font-size: 11px; color: #888888; margin-top: 6px; }
+.hint a { color: #5e6ad2; text-decoration: none; }
+.hint a:hover { text-decoration: underline; }
+.divider { border: none; border-top: 0.5px solid #e0e0e8; margin: 16px 0; }
+.hidden { display: none !important; }
+.speaker-section { margin-top: 10px; }
+.speaker-list { background: #ffffff; border: 0.5px solid #e0e0e8; border-radius: 8px; padding: 6px 8px; max-height: 160px; overflow-y: auto; }
+.speaker-item { display: flex; align-items: center; gap: 8px; padding: 6px 4px; font-size: 12px; color: #111111; cursor: pointer; }
+.speaker-item:hover { background: #f4f4f6; border-radius: 4px; }
+.speaker-item input { accent-color: #5e6ad2; flex-shrink: 0; }
+.speaker-empty { font-size: 12px; color: #888888; padding: 8px 4px; }
+.speech-preview { margin-top: 10px; background: #ffffff; border: 0.5px solid #e0e0e8; border-radius: 8px; padding: 8px 10px; max-height: 200px; overflow-y: auto; }
+.speech-preview-title { font-size: 12px; font-weight: 600; color: #111111; margin-bottom: 8px; }
+.preview-line { padding: 8px 0; border-bottom: 0.5px solid #f0f0f4; font-size: 12px; line-height: 1.45; }
+.preview-line:last-child { border-bottom: none; }
+.preview-meta { display: block; font-size: 10px; color: #888888; margin-bottom: 3px; }
+.preview-text { color: #111111; }
+.analysis-meta-bar { font-size: 12px; color: #64748b; padding: 8px 10px; background: #f4f4f6; border-radius: 6px; margin-bottom: 10px; line-height: 1.5; }
+.session-speaker-meta { font-size: 10px; color: #888888; margin-top: 2px; }
+.tips-status-bar { display: flex; gap: 6px; margin-bottom: 10px; }
+.tips-status-btn { flex: 1; padding: 6px 8px; border: 0.5px solid #e0e0e8; border-radius: 6px; background: #ffffff; color: #888888; font-size: 12px; cursor: pointer; }
+.tips-status-btn.active { color: #5e6ad2; border-color: #5e6ad2; background: #f0f0ff; }
+.tips-status-hint { font-size: 12px; margin-bottom: 8px; padding: 6px 8px; border-radius: 6px; }
+.tips-status-hint.hint-mastered { color: #15803d; background: #f0fdf4; }
+.tips-status-hint.hint-archived { color: #64748b; background: #f1f5f9; }
+.tips-list--mastered .tip-card { opacity: 0.85; background: #f0fdf4; border-color: #bbf7d0; }
+.tips-list--archived .tip-card { opacity: 0.7; background: #f8fafc; color: #64748b; }
+.tips-list--archived .tip-title, .tips-list--archived .tip-inline-good { color: #94a3b8; }
+.tip-card-top { display: flex; align-items: flex-start; gap: 4px; }
+.tip-card-top .tip-row1 { flex: 1; min-width: 0; }
+.tip-card-actions { position: relative; flex-shrink: 0; }
+.tip-more-btn { border: none; background: transparent; color: #94a3b8; font-size: 16px; line-height: 1; padding: 0 4px; cursor: pointer; letter-spacing: 1px; }
+.tip-more-btn:hover { color: #5e6ad2; }
+.tip-menu { position: absolute; top: 100%; right: 0; z-index: 20; min-width: 120px; background: #ffffff; border: 0.5px solid #e0e0e8; border-radius: 6px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); padding: 4px 0; }
+.tip-menu-item { display: block; width: 100%; padding: 8px 12px; border: none; background: transparent; text-align: left; font-size: 12px; color: #111111; cursor: pointer; }
+.tip-menu-item:hover { background: #f4f4f6; }
+.drill-tag { font-size: 10px; color: #fff; background: #dc2626; padding: 1px 6px; border-radius: 3px; }
+.tip-master-prompt { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 8px; margin-bottom: 8px; background: #f0f9ff; border-radius: 4px; font-size: 11px; color: #0369a1; }
+.tip-prompt-btn { padding: 2px 8px; border: none; border-radius: 4px; background: #5e6ad2; color: #fff; font-size: 11px; cursor: pointer; }
+.tip-prompt-btn.subtle { background: transparent; color: #64748b; border: 0.5px solid #e0e0e8; }
+.mastered-regression-bar { padding: 10px 12px; margin-bottom: 10px; background: #fff7ed; border-left: 3px solid #ea580c; border-radius: 6px; font-size: 12px; color: #9a3412; line-height: 1.5; }
+.regression-actions { display: flex; gap: 8px; margin-top: 8px; }
+.suggested-tips-block { margin-top: 14px; }
+.suggested-tip-card { margin-bottom: 8px; }
+.suggested-tip-title { font-weight: 600; font-size: 13px; margin-bottom: 4px; }
+.suggested-tip-meta { font-size: 11px; color: #888888; margin-bottom: 4px; }
+.suggested-tip-reason { font-size: 12px; color: #5e6ad2; margin-bottom: 4px; }
+.suggested-tip-detail { font-size: 12px; color: #888888; margin-bottom: 8px; }
+.suggested-tip-actions { display: flex; gap: 8px; }
+.btn-sm { width: auto; margin-top: 0; padding: 6px 12px; font-size: 12px; }
+.modal { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; }
+.modal.hidden { display: none !important; }
+.modal-backdrop { position: absolute; inset: 0; background: rgba(0,0,0,0.35); }
+.modal-card { position: relative; z-index: 1; width: calc(100% - 32px); max-width: 380px; max-height: 90vh; overflow-y: auto; background: #ffffff; border-radius: 10px; padding: 16px; border: 0.5px solid #e0e0e8; }
+.modal-title { font-size: 15px; font-weight: 600; margin-bottom: 12px; }
+.modal-actions { display: flex; gap: 8px; margin-top: 12px; }
+.modal-actions .btn { flex: 1; margin-top: 0; }
+.dimension-scores-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+.dim-score-item { background: #ffffff; border: 0.5px solid #e0e0e8; border-radius: 6px; padding: 6px 8px; text-align: center; }
+.dim-score-item .dim-score-name { font-size: 10px; color: #888888; line-height: 1.3; margin-bottom: 2px; }
+.dim-score-item .dim-score-val { font-size: 14px; font-weight: 600; color: #5e6ad2; }
+.dim-score-item .dim-score-val.empty { color: #94a3b8; font-weight: 400; font-size: 12px; }
+.pattern-unlock { font-size: 12px; color: #888888; padding: 8px 10px; background: #ffffff; border: 0.5px solid #e0e0e8; border-radius: 6px; }
+.pattern-result { margin-top: 10px; }
+.pattern-scenario { padding: 10px; border-radius: 6px; font-size: 12px; line-height: 1.5; margin-bottom: 8px; }
+.pattern-scenario.best { background: #f0fdf4; border-left: 3px solid #16a34a; color: #15803d; }
+.pattern-scenario.weak { background: #fef2f2; border-left: 3px solid #dc2626; color: #dc2626; }
+.pattern-summary-text { font-size: 15px; font-weight: 600; line-height: 1.5; color: #111111; padding: 12px; background: #ffffff; border: 0.5px solid #e0e0e8; border-radius: 8px; margin-bottom: 10px; }
+.pattern-phase { font-size: 11px; color: #888888; margin-bottom: 10px; }
+.pattern-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.pattern-tag { font-size: 11px; padding: 4px 8px; border-radius: 4px; }
+.pattern-tag.good { background: #f0fdf4; color: #15803d; border: 0.5px solid #bbf7d0; }
+.pattern-tag.bad { background: #fef2f2; color: #dc2626; border: 0.5px solid #fecaca; }
+.pattern-goal { padding: 12px; background: #f0f9ff; border: 2px solid #5e6ad2; border-radius: 8px; font-size: 13px; font-weight: 600; color: #0369a1; line-height: 1.5; }
+.pattern-goal-label { font-size: 11px; font-weight: 600; color: #5e6ad2; margin-bottom: 4px; }
+  </style>
+</head>
+<body>
+  <header class="app-header"><h1>影响力教练</h1></header>
+  <nav class="tab-bar">
+    <button class="tab-btn active" data-tab="tips">发言提醒</button>
+    <button class="tab-btn" data-tab="analyze">发言分析</button>
+    <button class="tab-btn" data-tab="progress">我的进展</button>
+    <button class="tab-btn" data-tab="settings">设置</button>
+  </nav>
+  <main class="tab-content">
+    <section id="tab-tips" class="tab-panel active">
+      <div class="tips-status-bar">
+        <button class="tips-status-btn active" data-tips-view="active">提醒中</button>
+        <button class="tips-status-btn" data-tips-view="mastered">已掌握</button>
+        <button class="tips-status-btn" data-tips-view="archived">已归档</button>
+      </div>
+      <div id="tips-status-hint" class="tips-status-hint hidden"></div>
+      <div id="tips-list" class="tips-list"></div>
+    </section>
+    <section id="tab-analyze" class="tab-panel">
+      <label class="field-label">会议名称</label>
+      <input id="meeting-name" class="text-input" type="text" placeholder="例如：Q2 项目评审会" />
+      <label class="field-label" style="margin-top:10px">会议文字记录</label>
+      <textarea id="transcript" class="textarea" style="min-height:160px" placeholder="粘贴会议记录或发言稿…"></textarea>
+      <div id="speaker-section" class="speaker-section hidden">
+        <p class="field-label" style="margin-top:10px;font-weight:600;color:#111">请勾选哪些发言人是你</p>
+        <div id="speaker-list" class="speaker-list"></div>
+      </div>
+      <button id="preview-btn" class="btn" style="margin-top:10px">预览我的发言</button>
+      <div id="speech-preview" class="speech-preview hidden"></div>
+      <button id="analyze-btn" class="btn primary hidden">开始分析</button>
+      <p id="analyze-status" class="status-text"></p>
+      <div id="analysis-result" class="analysis-result hidden"></div>
+    </section>
+    <section id="tab-progress" class="tab-panel">
+      <div class="card stat-card">
+        <span class="stat-label">整体熟练度</span>
+        <span id="overall-mastery" class="stat-value">0</span>
+      </div>
+      <div class="section-block">
+        <h3 class="section-title good">进展好的方面</h3>
+        <ul id="good-tips" class="mini-list"><li class="empty">暂无，继续练习</li></ul>
+      </div>
+      <div class="section-block">
+        <h3 class="section-title bad">重点关注</h3>
+        <ul id="focus-tips" class="mini-list"><li class="empty">暂无重点关注</li></ul>
+      </div>
+      <div class="section-block">
+        <h3 class="section-title">各维度平均得分</h3>
+        <div id="dimension-scores" class="dimension-scores-grid"></div>
+      </div>
+      <div class="section-block">
+        <h3 class="section-title">历史综合分趋势</h3>
+        <canvas id="score-chart" width="360" height="160"></canvas>
+      </div>
+      <div class="section-block">
+        <h3 class="section-title">历史记录</h3>
+        <ul id="session-list" class="session-list"></ul>
+        <div id="session-detail" class="session-detail hidden"></div>
+      </div>
+      <div class="section-block">
+        <h3 class="section-title">发言模式分析</h3>
+        <p id="pattern-unlock" class="pattern-unlock hidden"></p>
+        <button id="pattern-btn" class="btn primary hidden">生成模式分析</button>
+        <p id="pattern-status" class="status-text"></p>
+        <div id="pattern-result" class="pattern-result hidden"></div>
+      </div>
+    </section>
+    <section id="tab-settings" class="tab-panel">
+      <label class="field-label">DeepSeek API Key</label>
+      <input id="api-key" class="text-input" type="password" placeholder="sk-…" />
+      <p class="hint">去 <a href="https://platform.deepseek.com" target="_blank">platform.deepseek.com</a> 注册获取，费用极低</p>
+      <button id="save-key-btn" class="btn primary">保存 API Key</button>
+      <hr class="divider" />
+      <button id="clear-data-btn" class="btn danger">清除所有数据</button>
+      <p class="hint" style="margin-top:6px">清除后将重置所有熟练度和分析记录，Tips 保留</p>
+      <p id="settings-status" class="status-text"></p>
+    </section>
+  </main>
+  <div id="tip-edit-modal" class="modal hidden">
+    <div class="modal-backdrop"></div>
+    <div class="modal-card">
+      <h2 class="modal-title">编辑并添加提醒</h2>
+      <label class="field-label">标题</label>
+      <input id="modal-tip-title" class="text-input" type="text" placeholder="一句话描述这条提醒" />
+      <label class="field-label">分类</label>
+      <input id="modal-tip-category" class="text-input" type="text" placeholder="禁用词 / 句式 / 控场 / 领导力 / 其他" />
+      <label class="field-label">说明</label>
+      <textarea id="modal-tip-detail" class="textarea" style="min-height:60px" placeholder="具体说明这条提醒的含义"></textarea>
+      <label class="field-label">反例</label>
+      <input id="modal-tip-bad" class="text-input" type="text" placeholder="不好的说法" />
+      <label class="field-label">正例</label>
+      <input id="modal-tip-good" class="text-input" type="text" placeholder="推荐的说法" />
+      <div class="modal-actions">
+        <button id="modal-cancel-btn" class="btn">取消</button>
+        <button id="modal-confirm-btn" class="btn primary">确认添加</button>
+      </div>
+    </div>
+  </div>
+<script>
+// ── 常量 ──────────────────────────────────────────────────────────
+const DIMENSION_NAMES = {1:'禁用词',2:'问问题',3:'立场表达',4:'话题收尾',5:'主导感',6:'开场控场',7:'发言空间',8:'共识推动',9:'分歧处理'};
+const PRIORITY_LABELS = {5:'P5',4:'P4',3:'P3',2:'P2',1:'P1'};
+const DIMENSION_TIP_MAP = {1:[1,2,3,4],2:[5,13],3:[13],4:[8],5:[10,12],6:[6,7],7:[18],8:[19],9:[20,21]};
+
+const DEFAULT_TIPS = [
+  {id:18,category:'领导力',title:'为别人创造发言空间',detail:'影响力不只是自己说得好，要主动邀请关键人表态',example_bad:'自己把所有观点说完，不给别人机会',example_good:'"XX你在这块更有经验，你怎么看？"',priority:3,master_level:0,focus:false,status:'active',focus_drill:false},
+  {id:19,category:'领导力',title:'让判断成为团队共识',detail:'不是说服，是让对方觉得这是共同得出的结论',example_bad:'直接宣布结论，让别人执行',example_good:'先问各方意见，再总结出融合大家观点的结论',priority:3,master_level:0,focus:false,status:'active',focus_drill:false},
+  {id:20,category:'领导力',title:'在不同意见里清晰表达立场',detail:'有争议时不回避，明确说出你的判断和理由',example_bad:'"都可以，你们看着办"',example_good:'"我的判断是选A，原因是XX，你们有不同意见吗？"',priority:3,master_level:0,focus:false,status:'active',focus_drill:false},
+  {id:21,category:'领导力',title:'用问题引导而不是用答案说服',detail:'用好问题让别人自己得出结论，比直接给答案更有影响力',example_bad:'"这个方案不行，应该这样做"',example_good:'"如果这样做，三个月后会发生什么？"',priority:3,master_level:0,focus:false,status:'active',focus_drill:false},
+  {id:22,category:'领导力',title:'在会议里管理能量和节奏',detail:'感知到会议陷入僵局或跑偏时，主动调整节奏',example_bad:'任由会议陷入无效争论',example_good:'"我们先暂停一下，回到本场最重要的议题上"',priority:3,master_level:0,focus:false,status:'active',focus_drill:false},
+  {id:23,category:'领导力',title:'会后强化你的影响',detail:'会议结束不等于影响结束，会后跟进是影响力的延伸',example_bad:'会议结束后等结果',example_good:'会后单独找关键人确认，推进你认为重要的决定落地',priority:3,master_level:0,focus:false,status:'active',focus_drill:false},
+];
+
+// ── Prompts ───────────────────────────────────────────────────────
+const SYSTEM_PROMPT_BASE = `你是一个专业的职场发言教练。
+用户会粘贴一段会议文字记录，请对照以下维度逐条分析：
+
+1. 禁用词使用（可能/应该/如果/了解/就是/那个/然后/不知道能不能）
+2. 问问题方式（是反问表达观点，还是先说立场再直问）
+3. 立场表达（观点有没有明确说出来，还是藏在问题里）
+4. 话题收尾（有没有主动总结结论）
+5. 主导感（有没有帮对方接球，有没有说完就停）
+6. 开场控场（有没有定调，有没有亮红线）
+7. 发言空间分配：有没有主动邀请关键人表态，有没有给别人创造发言机会
+8. 共识推动：你的判断和建议有没有成为会议结论，有没有用引导式问题让别人自己得出结论
+9. 分歧处理：有分歧时有没有明确说出自己立场和理由，而不是回避或说"都可以"
+
+输出格式为 JSON，结构如下：
+{
+  "dimensions": [
+    {
+      "id": 维度编号(1-9),
+      "name": "维度名称",
+      "score": 分数(1-5),
+      "status": "好/一般/需改进",
+      "issues": [{"quote": "原文引用", "suggestion": "改写建议"}],
+      "highlights": [{"quote": "原文引用", "comment": "点评"}]
+    }
+  ],
+  "overall_score": 综合分(1-5),
+  "biggest_win": "本次做得最好的一件事",
+  "top_issue": "本次最需要改进的一件事",
+  "next_focus": "下次开会最重要的一个注意事项",
+  "tip_adjustments": [
+    {"tip_id": 对应tip的id, "delta": 熟练度变化值(-10到+15), "reason": "原因"}
+  ],
+  "suggested_tips": [
+    {"title": "标题", "category": "分类", "detail": "说明", "example_bad": "反例", "example_good": "正例", "reason": "建议原因"}
+  ]
+}
+
+dimensions 数组必须包含且仅包含 id 1-9 共9条。tip_adjustments 应覆盖本次表现相关的主要 tip。
+
+suggested_tips 说明：
+我会同时给你本次会议记录、用户历史分析记录和现有tips列表。请综合所有记录判断：用户是否有反复出现、但现有tips列表里没有覆盖到的问题。判断标准：这个问题在多次记录里都出现过，说明是稳定习惯问题，值得建立新tip。只在本次出现的不建议新增。现有tips列表：{TIP_TITLES}，不要建议已有内容。每次最多建议2条，必须具体可操作，不要泛泛而谈。没有发现返回空数组[]。
+
+只输出 JSON，不要有任何其他文字。`;
+
+const PATTERN_SYSTEM_PROMPT = `你是一个职场发言教练，以下是用户多次会议的发言分析记录。请帮用户总结他的发言模式，输出 JSON：
+{
+  "best_scenario": "他在什么场景下表现最好（一句话）",
+  "weak_scenario": "他在什么场景下容易退缩（一句话）",
+  "strongest_phase": "他的发言在会议哪个阶段最有力量（开场/中段/收尾）",
+  "pattern_summary": "整体发言模式总结（100字以内）",
+  "top3_strengths": ["三个最稳定的优势"],
+  "top3_blindspots": ["三个需要突破的盲点"],
+  "next_30days": "未来30天最值得专注的一件事"
+}
+只输出JSON，不要其他文字。`;
+
+
+// ── 工具函数 ──────────────────────────────────────────────────────
+function $(id){return document.getElementById(id);}
+function esc(str){if(!str)return '';return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function fmtDate(iso){const d=new Date(iso);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;}
+function emptyStats(){const t={},c={};for(let i=1;i<=9;i++){t[String(i)]=0;c[String(i)]=0;}return{dimensionTotals:t,dimensionCounts:c,overallTotal:0,sessionCount:0};}
+
+// ── 数据层 (localStorage) ─────────────────────────────────────────
+function loadData(){
+  try{
+    const raw=localStorage.getItem('coach_data');
+    const data=raw?JSON.parse(raw):{};
+    if(!data.tips)data.tips=[];
+    const ids=new Set(data.tips.map(t=>t.id));
+    for(const tip of DEFAULT_TIPS){if(!ids.has(tip.id))data.tips.push({...tip});}
+    if(!data.sessions)data.sessions=[];
+    if(!data.stats)data.stats=emptyStats();
+    if(data.pattern_analysis===undefined)data.pattern_analysis=null;
+    for(const tip of data.tips){if(!tip.status)tip.status='active';if(tip.focus_drill===undefined)tip.focus_drill=false;}
+    return data;
+  }catch{return{tips:DEFAULT_TIPS.map(t=>({...t})),sessions:[],stats:emptyStats(),pattern_analysis:null};}
+}
+function saveData(data){localStorage.setItem('coach_data',JSON.stringify(data));}
+function loadConfig(){try{return JSON.parse(localStorage.getItem('coach_config')||'{}');}catch{return{};}}
+function saveConfig(cfg){localStorage.setItem('coach_config',JSON.stringify(cfg));}
+
+// ── 业务逻辑 ──────────────────────────────────────────────────────
+function priorityFromLevel(lvl){if(lvl<30)return 5;if(lvl<50)return 4;if(lvl<70)return 3;if(lvl<85)return 2;return 1;}
+function clamp(v){return Math.max(0,Math.min(100,Math.round(v)));}
+function syncTipPriority(tip){if(tip.focus_drill){tip.priority=5;return;}tip.priority=priorityFromLevel(tip.master_level);}
+
+function applyFocusFromAnalysis(data,analysis){
+  for(const tip of data.tips){if(tip.status==='active'&&!tip.focus_drill)tip.focus=false;}
+  const dims=Array.isArray(analysis&&analysis.dimensions)?analysis.dimensions:[];
+  const sorted=[...dims].sort((a,b)=>(a.score||0)-(b.score||0));
+  const focusIds=new Set();
+  sorted.slice(0,2).forEach(d=>(DIMENSION_TIP_MAP[d.id]||[]).forEach(id=>focusIds.add(id)));
+  for(const tip of data.tips){if(focusIds.has(tip.id)&&tip.status==='active'&&!tip.focus_drill)tip.focus=true;}
+}
+
+function applyAnalysisToData(data,analysis,meetingName,meta){
+  meta=meta||{};
+  const adjs=Array.isArray(analysis.tip_adjustments)?analysis.tip_adjustments:[];
+  for(const adj of adjs){const tip=data.tips.find(t=>t.id===adj.tip_id);if(!tip)continue;tip.master_level=clamp(tip.master_level+(adj.delta||0));syncTipPriority(tip);}
+  applyFocusFromAnalysis(data,analysis);
+  for(const tip of data.tips)syncTipPriority(tip);
+  const dims=Array.isArray(analysis.dimensions)?analysis.dimensions:[];
+  for(const dim of dims){const id=String(dim.id);data.stats.dimensionTotals[id]=(data.stats.dimensionTotals[id]||0)+(dim.score||0);data.stats.dimensionCounts[id]=(data.stats.dimensionCounts[id]||0)+1;}
+  data.stats.overallTotal=(data.stats.overallTotal||0)+(analysis.overall_score||0);
+  data.stats.sessionCount=(data.stats.sessionCount||0)+1;
+  const session={id:Date.now().toString(),date:new Date().toISOString(),meetingName:meetingName||'未命名会议',overall_score:analysis.overall_score,analysis,speakers:meta.speakers||[],my_lines_count:meta.my_lines_count||0};
+  data.sessions.unshift(session);
+  return session;
+}
+
+function deleteSessionFromData(data,sessionId){
+  const idx=data.sessions.findIndex(s=>s.id===sessionId);
+  if(idx===-1)throw new Error('记录不存在');
+  const session=data.sessions[idx];
+  const analysis=session.analysis||{};
+  const adjs=Array.isArray(analysis.tip_adjustments)?analysis.tip_adjustments:[];
+  for(const adj of adjs){const tip=data.tips.find(t=>t.id===adj.tip_id);if(!tip)continue;tip.master_level=clamp(tip.master_level-(adj.delta||0));syncTipPriority(tip);}
+  const dims=Array.isArray(analysis.dimensions)?analysis.dimensions:[];
+  for(const dim of dims){const id=String(dim.id);data.stats.dimensionTotals[id]=Math.max(0,(data.stats.dimensionTotals[id]||0)-(dim.score||0));data.stats.dimensionCounts[id]=Math.max(0,(data.stats.dimensionCounts[id]||0)-1);}
+  data.stats.overallTotal=Math.max(0,(data.stats.overallTotal||0)-(analysis.overall_score||0));
+  data.stats.sessionCount=Math.max(0,(data.stats.sessionCount||0)-1);
+  data.sessions.splice(idx,1);
+  if(data.sessions.length>0){applyFocusFromAnalysis(data,data.sessions[0].analysis);}else{for(const tip of data.tips)tip.focus=false;}
+  for(const tip of data.tips)syncTipPriority(tip);
+  if(data.sessions.length<3)data.pattern_analysis=null;
+}
+
+
+// ── API ───────────────────────────────────────────────────────────
+function buildSystemPrompt(tipTitles){return SYSTEM_PROMPT_BASE.replace('{TIP_TITLES}',tipTitles.length?tipTitles.join('、'):'（暂无）');}
+
+async function callDeepSeek(apiKey,messages){
+  const res=await fetch('https://api.deepseek.com/chat/completions',{
+    method:'POST',
+    headers:{'Content-Type':'application/json','Authorization':`Bearer ${apiKey.trim()}`},
+    body:JSON.stringify({model:'deepseek-chat',messages,temperature:0.3}),
+  });
+  if(!res.ok){const t=await res.text();throw new Error(`API 请求失败 (${res.status}): ${t.slice(0,200)}`);}
+  const data=await res.json();
+  const content=data.choices?.[0]?.message?.content;
+  if(!content)throw new Error('API 返回内容为空');
+  return content;
+}
+function parseJsonResponse(raw){
+  let text=raw.trim();
+  const fence=text.match(/```(?:json)?\s*([\s\S]*?)```/i);
+  if(fence)text=fence[1].trim();
+  try{return JSON.parse(text);}catch{
+    const s=text.indexOf('{'),e=text.lastIndexOf('}');
+    if(s>=0&&e>s)return JSON.parse(text.slice(s,e+1));
+    throw new Error('无法解析 JSON 响应');
+  }
+}
+async function analyzeTranscript(apiKey,transcript,history,tipTitles){
+  if(!apiKey||!apiKey.trim())throw new Error('请先在设置中配置 DeepSeek API Key');
+  const payload={本次会议记录:transcript,历史分析记录:history||[],现有tips列表:tipTitles||[]};
+  const content=await callDeepSeek(apiKey,[{role:'system',content:buildSystemPrompt(tipTitles)},{role:'user',content:JSON.stringify(payload,null,2)}]);
+  const result=parseJsonResponse(content);
+  if(!Array.isArray(result.suggested_tips))result.suggested_tips=[];
+  return result;
+}
+async function analyzePattern(apiKey,sessions){
+  if(!apiKey||!apiKey.trim())throw new Error('请先在设置中配置 DeepSeek API Key');
+  const payload=sessions.map(s=>({date:s.date,meetingName:s.meetingName,overall_score:s.overall_score,analysis:s.analysis}));
+  const content=await callDeepSeek(apiKey,[{role:'system',content:PATTERN_SYSTEM_PROMPT},{role:'user',content:JSON.stringify(payload,null,2)}]);
+  return parseJsonResponse(content);
+}
+
+// ── 会议记录解析 ──────────────────────────────────────────────────
+const TS_RE=/^(.+?)\s+(\d{1,2}:\d{2}(?::\d{2})?)\s*$/;
+const CO_RE=/^([^：:]+)[：:]\s*(.*)$/;
+function stripTs(label){return String(label).replace(/\s+\d{1,2}:\d{2}(?::\d{2})?\s*$/,'').trim();}
+function matchesSpeaker(id,names){if(!names.length)return false;const s=stripTs(id);return names.some(n=>{n=n.trim();return n&&(s.includes(n)||n.includes(s));});}
+function parseTranscript(text){
+  const lines=text.split(/\r?\n/);
+  const set=new Set(),speakers=[],utterances=[];let cur=null;
+  const addSpk=n=>{n=n.trim();if(!n||set.has(n))return;set.add(n);speakers.push(n);};
+  const flush=()=>{if(!cur)return;const t=cur.buf.join('\n').trim();if(t)utterances.push({speaker:cur.spk,time:cur.time,text:t,rawLabel:cur.raw});cur=null;};
+  for(const line of lines){
+    const tr=line.trim();if(!tr)continue;
+    const ts=tr.match(TS_RE);
+    if(ts){flush();const spk=ts[1].trim();addSpk(spk);cur={spk,time:ts[2],buf:[],raw:tr};continue;}
+    const co=tr.match(CO_RE);
+    if(co){flush();const spk=co[1].trim();addSpk(spk);const cont=co[2].trim();
+      if(cont){utterances.push({speaker:spk,time:'',text:cont,rawLabel:tr});}
+      else{cur={spk,time:'',buf:[],raw:`${spk}：`};}
+      continue;}
+    if(cur)cur.buf.push(tr);
+  }
+  flush();return{speakers,utterances};
+}
+function extractMyLines(text,selected){return parseTranscript(text).utterances.filter(u=>matchesSpeaker(u.speaker,selected));}
+function buildAnalysisText(lines){return lines.map(l=>{const m=[l.speaker,l.time].filter(Boolean).join(' ');return `${m?`[${m}] `:''}${l.text}`;}).join('\n\n');}
+
+// ── 应用状态 ──────────────────────────────────────────────────────
+let appData=loadData();
+let tipsView='active',openMenuTipId=null;
+let previewReady=false,previewLines=[],previewSpeakersKey='';
+let ignoredSuggestions=new Set(),dismissedMasteredAlerts=new Set();
+let pendingSuggestedEdit=null;
+function averageMastery(tips){const a=tips.filter(t=>(t.status||'active')==='active');if(!a.length)return 0;return Math.round(a.reduce((s,t)=>s+(t.master_level||0),0)/a.length);}
+
+
+// ── Tip 渲染 ──────────────────────────────────────────────────────
+function renderTipMenu(tip){
+  const st=tip.status||'active',items=[];
+  if(st==='active'){items.push({a:'mastered',l:'标记已掌握'});items.push({a:'archive',l:'归档'});if(!tip.focus_drill)items.push({a:'focus-drill',l:'标记重点练'});}
+  if(st==='mastered'){items.push({a:'activate',l:'重新激活'});items.push({a:'archive',l:'归档'});}
+  if(st==='archived')items.push({a:'activate',l:'重新激活'});
+  if(tip.focus_drill)items.push({a:'cancel-drill',l:'取消重点练'});
+  return `<div class="tip-menu ${openMenuTipId===tip.id?'':'hidden'}" data-menu-for="${tip.id}">${items.map(it=>`<button type="button" class="tip-menu-item" data-action="${it.a}">${it.l}</button>`).join('')}</div>`;
+}
+function renderTipCard(tip){
+  const st=tip.status||'active';
+  const showMP=st==='active'&&tip.master_level>85&&!tip._masterPromptDismissed;
+  const fl=tip.focus_drill?'<span class="drill-tag">重点练</span>':tip.focus?'<span class="focus-tag">重点关注</span>':'';
+  return `<article class="card tip-card tip-card--${st}" data-id="${tip.id}">
+    ${showMP?`<div class="tip-master-prompt" data-tip-id="${tip.id}"><span>你在这条表现很稳定，要标记为已掌握吗？</span><button type="button" class="tip-prompt-btn" data-action="confirm-mastered">确认</button><button type="button" class="tip-prompt-btn subtle" data-action="dismiss-prompt">稍后</button></div>`:''}
+    <div class="tip-card-top">
+      <div class="tip-row1"><span class="priority-badge priority-${tip.priority}">${PRIORITY_LABELS[tip.priority]||'P'+tip.priority}</span><span class="tip-title">${esc(tip.title)}</span></div>
+      <div class="tip-card-actions"><button type="button" class="tip-more-btn" data-tip-id="${tip.id}">···</button>${renderTipMenu(tip)}</div>
+    </div>
+    ${tip.example_good?`<div class="tip-inline-good">✓ ${esc(tip.example_good)}</div>`:''}
+    <div class="tip-row2"><span class="category-tag">${esc(tip.category)}</span>${fl}</div>
+    <div class="tip-row3"><div class="mastery-bar-wrap"><div class="mastery-bar" style="width:${tip.master_level}%"></div></div><span class="mastery-text">${tip.master_level}</span></div>
+    <div class="tip-detail"><p>${esc(tip.detail)}</p>${tip.example_bad?`<p><span class="label">反例：</span><span class="example-bad">${esc(tip.example_bad)}</span></p>`:''}</div>
+  </article>`;
+}
+function patchTip(id,updates){
+  const tip=appData.tips.find(t=>t.id===id);if(!tip)return;
+  Object.assign(tip,updates);if(updates.priority===undefined)syncTipPriority(tip);saveData(appData);
+}
+function closeAllTipMenus(){document.querySelectorAll('.tip-menu').forEach(m=>m.classList.add('hidden'));openMenuTipId=null;}
+function handleTipMenuAction(tipId,action){
+  closeAllTipMenus();
+  if(action==='mastered')patchTip(tipId,{status:'mastered',focus:false,focus_drill:false});
+  else if(action==='archive')patchTip(tipId,{status:'archived',focus:false,focus_drill:false});
+  else if(action==='activate')patchTip(tipId,{status:'active'});
+  else if(action==='focus-drill')patchTip(tipId,{focus_drill:true,focus:true,priority:5});
+  else if(action==='cancel-drill'){
+    const latest=appData.sessions?.[0]?.analysis;let focus=false;
+    if(latest&&latest.dimensions){const fIds=new Set();[...latest.dimensions].sort((a,b)=>(a.score||0)-(b.score||0)).slice(0,2).forEach(d=>(DIMENSION_TIP_MAP[d.id]||[]).forEach(id=>fIds.add(id)));focus=fIds.has(tipId);}
+    patchTip(tipId,{focus_drill:false,focus});
+  }
+  renderTips();
+}
+function renderTips(){
+  const container=$('tips-list'),hintEl=$('tips-status-hint');
+  document.querySelectorAll('.tips-status-btn').forEach(btn=>btn.classList.toggle('active',btn.dataset.tipsView===tipsView));
+  const filtered=appData.tips.filter(t=>(t.status||'active')===tipsView);
+  const sorted=tipsView==='active'?[...filtered].sort((a,b)=>b.priority-a.priority):[...filtered].sort((a,b)=>(b.master_level||0)-(a.master_level||0));
+  if(tipsView==='mastered'){hintEl.textContent='这些你已经掌握，继续保持';hintEl.className='tips-status-hint hint-mastered';hintEl.classList.remove('hidden');}
+  else if(tipsView==='archived'){hintEl.textContent='这些你已归档，不再提醒';hintEl.className='tips-status-hint hint-archived';hintEl.classList.remove('hidden');}
+  else{hintEl.classList.add('hidden');}
+  container.className=`tips-list tips-list--${tipsView}`;
+  if(!sorted.length){container.innerHTML=`<p class="speaker-empty">暂无${tipsView==='active'?'提醒':tipsView==='mastered'?'已掌握':'已归档'}项</p>`;return;}
+  container.innerHTML=sorted.map(renderTipCard).join('');
+  container.querySelectorAll('.tip-card').forEach(card=>{
+    card.addEventListener('click',e=>{
+      if(e.target.closest('.tip-more-btn')||e.target.closest('.tip-menu')||e.target.closest('.tip-master-prompt')||e.target.closest('.tip-prompt-btn'))return;
+      const was=card.classList.contains('expanded');container.querySelectorAll('.tip-card').forEach(c=>c.classList.remove('expanded'));if(!was)card.classList.add('expanded');
+    });
+  });
+  container.querySelectorAll('.tip-more-btn').forEach(btn=>{
+    btn.addEventListener('click',e=>{e.stopPropagation();const id=Number(btn.dataset.tipId);openMenuTipId=openMenuTipId===id?null:id;container.querySelectorAll('.tip-menu').forEach(m=>m.classList.toggle('hidden',Number(m.dataset.menuFor)!==openMenuTipId));});
+  });
+  container.querySelectorAll('.tip-menu-item').forEach(btn=>{
+    btn.addEventListener('click',e=>{e.stopPropagation();handleTipMenuAction(Number(btn.closest('.tip-card').dataset.id),btn.dataset.action);});
+  });
+  container.querySelectorAll('.tip-master-prompt').forEach(bar=>{
+    bar.querySelector('[data-action="confirm-mastered"]')?.addEventListener('click',e=>{e.stopPropagation();patchTip(Number(bar.dataset.tipId),{status:'mastered',focus:false,focus_drill:false});renderTips();});
+    bar.querySelector('[data-action="dismiss-prompt"]')?.addEventListener('click',e=>{e.stopPropagation();const tip=appData.tips.find(t=>t.id===Number(bar.dataset.tipId));if(tip)tip._masterPromptDismissed=true;renderTips();});
+  });
+}
+
+
+// ── 分析 Tab ──────────────────────────────────────────────────────
+function speakersKey(names){return [...names].sort().join('\0');}
+function invalidatePreview(){previewReady=false;previewLines=[];previewSpeakersKey='';$('speech-preview').classList.add('hidden');$('speech-preview').innerHTML='';$('analyze-btn').classList.add('hidden');}
+function parseAndRenderSpeakers(){
+  const text=$('transcript').value.trim(),section=$('speaker-section'),list=$('speaker-list');
+  invalidatePreview();$('analysis-result').classList.add('hidden');
+  if(!text){section.classList.add('hidden');list.innerHTML='';return;}
+  const{speakers}=parseTranscript(text);
+  if(!speakers.length){section.classList.remove('hidden');list.innerHTML='<p class="speaker-empty">未识别到发言人，请检查记录格式</p>';return;}
+  section.classList.remove('hidden');
+  list.innerHTML=speakers.map(n=>`<label class="speaker-item"><input type="checkbox" class="speaker-checkbox" value="${esc(n)}" /><span>${esc(n)}</span></label>`).join('');
+  list.querySelectorAll('.speaker-checkbox').forEach(cb=>cb.addEventListener('change',invalidatePreview));
+}
+function getSelectedSpeakers(){return Array.from(document.querySelectorAll('.speaker-checkbox:checked')).map(el=>el.value);}
+function runPreview(){
+  const st=$('analyze-status');st.textContent='';st.className='status-text';
+  const text=$('transcript').value.trim();
+  if(!text){st.textContent='请先粘贴会议记录';st.classList.add('error');return;}
+  const sel=getSelectedSpeakers();previewLines=extractMyLines(text,sel);const prev=$('speech-preview');
+  if(!sel.length){prev.classList.remove('hidden');prev.innerHTML='<p class="speaker-empty">请先勾选你的发言人，再预览</p>';previewReady=false;$('analyze-btn').classList.add('hidden');return;}
+  previewReady=true;previewSpeakersKey=speakersKey(sel);
+  if(!previewLines.length){prev.classList.remove('hidden');prev.innerHTML='<p class="speaker-empty">未匹配到你的发言，请调整勾选后重试</p>';$('analyze-btn').classList.add('hidden');return;}
+  prev.classList.remove('hidden');
+  prev.innerHTML=`<div class="speech-preview-title">共 ${previewLines.length} 句发言（按时间顺序）</div>${previewLines.map(l=>`<div class="preview-line"><span class="preview-meta">${esc(l.rawLabel||[l.speaker,l.time].filter(Boolean).join(' '))}</span><span class="preview-text">${esc(l.text)}</span></div>`).join('')}`;
+  $('analyze-btn').classList.remove('hidden');st.textContent='预览完成，确认无误后点击「开始分析」';st.classList.add('success');
+}
+function statusCls(s){if(s==='好')return 'status-good';if(s==='需改进')return 'status-bad';return 'status-mid';}
+function buildRegressionHtml(analysis){
+  return (analysis.tip_adjustments||[]).filter(adj=>{if((adj.delta||0)>=0)return false;const tip=appData.tips.find(t=>t.id===adj.tip_id);return tip&&tip.status==='mastered'&&!dismissedMasteredAlerts.has(tip.id);})
+    .map(adj=>{const tip=appData.tips.find(t=>t.id===adj.tip_id);return `<div class="mastered-regression-bar" data-tip-id="${tip.id}"><span>注意：你之前标记为已掌握的「${esc(tip.title)}」这次又出现了问题，要重新激活吗？</span><div class="regression-actions"><button type="button" class="btn btn-sm primary" data-action="reactivate">重新激活</button><button type="button" class="btn btn-sm" data-action="keep-mastered">保持已掌握</button></div></div>`;}).join('');
+}
+function buildSuggestedHtml(suggested){
+  const list=suggested||[];const visible=list.map((item,index)=>({item,index})).filter(({index})=>!ignoredSuggestions.has(index));
+  if(!visible.length)return '';
+  return `<div class="suggested-tips-block"><h3 class="section-title">发现新问题</h3>${visible.map(({item,index})=>`<div class="card suggested-tip-card" data-suggest-index="${index}"><div class="suggested-tip-title">${esc(item.title)}</div><div class="suggested-tip-meta">${esc(item.category||'')}</div><p class="suggested-tip-reason">${esc(item.reason)}</p><p class="suggested-tip-detail">${esc(item.detail||'')}</p><div class="suggested-tip-actions"><button type="button" class="btn btn-sm primary" data-action="edit-add">编辑并添加</button><button type="button" class="btn btn-sm" data-action="ignore">忽略</button></div></div>`).join('')}</div>`;
+}
+function renderAnalysisResult(analysis,containerEl,sessionMeta){
+  const el=containerEl||$('analysis-result');if(!containerEl)el.classList.remove('hidden');
+  const regHtml=containerEl?'':buildRegressionHtml(analysis);
+  const metaBar=sessionMeta&&(sessionMeta.my_lines_count||(sessionMeta.speakers||[]).length)?`<div class="analysis-meta-bar">本次分析：识别到你的发言共 ${sessionMeta.my_lines_count||0} 句，发言人：${esc((sessionMeta.speakers||[]).join('、')||'—')}</div>`:'';
+  const sugHtml=containerEl?'':buildSuggestedHtml(analysis.suggested_tips);
+  const dims=(analysis.dimensions||[]).sort((a,b)=>(a.id||0)-(b.id||0));
+  const dimHtml=dims.map((dim,i)=>`<div class="card dim-card" data-dim="${i}"><div class="dim-header"><span class="dim-name">${esc(dim.name)}</span><span class="dim-score ${statusCls(dim.status)}">${dim.score}/5 · ${esc(dim.status)}</span></div><div class="dim-body">${(dim.highlights||[]).length?`<p class="label">亮点</p>${(dim.highlights||[]).map(h=>`<div class="highlight-item"><span class="example-good">「${esc(h.quote)}」</span><br/>${esc(h.comment)}</div>`).join('')}`:''}${(dim.issues||[]).length?`<p class="label">待改进</p>${(dim.issues||[]).map(issue=>`<div class="issue-item"><span class="example-bad">「${esc(issue.quote)}」</span><br/>建议：${esc(issue.suggestion)}</div>`).join('')}`:''}</div></div>`).join('');
+  el.innerHTML=`${regHtml}${metaBar}<div class="card score-hero"><div class="score-num">${analysis.overall_score??'—'}</div><div class="score-label">综合分 / 5</div></div>${dimHtml}<div class="highlight-box win"><strong>最大亮点</strong><br/>${esc(analysis.biggest_win)}</div><div class="highlight-box issue"><strong>最需改进</strong><br/>${esc(analysis.top_issue)}</div><div class="highlight-box next"><strong>下次注意</strong><br/>${esc(analysis.next_focus)}</div>${sugHtml}`;
+  el.querySelectorAll('.dim-card').forEach(card=>card.querySelector('.dim-header').addEventListener('click',()=>card.classList.toggle('expanded')));
+  if(!containerEl){
+    el.querySelectorAll('.mastered-regression-bar').forEach(bar=>{
+      const tipId=Number(bar.dataset.tipId);
+      bar.querySelector('[data-action="reactivate"]')?.addEventListener('click',()=>{patchTip(tipId,{status:'active',priority:4,focus_drill:false});dismissedMasteredAlerts.add(tipId);bar.remove();renderTips();});
+      bar.querySelector('[data-action="keep-mastered"]')?.addEventListener('click',()=>{dismissedMasteredAlerts.add(tipId);bar.remove();});
+    });
+    el.querySelectorAll('.suggested-tip-card').forEach(card=>{
+      const index=Number(card.dataset.suggestIndex);const suggested=analysis.suggested_tips||[];
+      card.querySelector('[data-action="ignore"]')?.addEventListener('click',()=>{ignoredSuggestions.add(index);card.remove();if(!el.querySelector('.suggested-tip-card'))el.querySelector('.suggested-tips-block')?.remove();});
+      card.querySelector('[data-action="edit-add"]')?.addEventListener('click',()=>openTipEditModal(suggested[index],index));
+    });
+  }
+}
+async function runAnalyze(){
+  const meetingName=$('meeting-name').value.trim(),text=$('transcript').value.trim();
+  const st=$('analyze-status'),btn=$('analyze-btn');st.textContent='';st.className='status-text';
+  if(!text){st.textContent='请先粘贴会议记录';st.classList.add('error');return;}
+  const sel=getSelectedSpeakers();if(!sel.length){st.textContent='请先勾选你的发言人';st.classList.add('error');return;}
+  if(!previewReady||speakersKey(sel)!==previewSpeakersKey){st.textContent='请先预览我的发言，确认识别无误后再分析';st.classList.add('error');return;}
+  const myLines=previewLines.length?previewLines:extractMyLines(text,sel);
+  if(!myLines.length){st.textContent='未识别到你的发言，请重新勾选后预览';st.classList.add('error');return;}
+  const analysisText=buildAnalysisText(myLines);
+  if(analysisText.length<100){st.textContent='内容太少，分析结果可能不准确，建议粘贴完整记录';st.classList.add('warn');}
+  btn.disabled=true;if(!st.textContent)st.textContent='分析中，请稍候…';
+  try{
+    const config=loadConfig();
+    const history=(appData.sessions||[]).map(s=>({date:s.date,meeting_name:s.meetingName,dimensions:(s.analysis&&s.analysis.dimensions||[]).map(d=>({name:d.name,score:d.score,issues:(d.issues||[]).map(i=>({quote:i.quote}))})) }));
+    const tipTitles=appData.tips.map(t=>t.title);
+    const analysis=await analyzeTranscript(config.apiKey,analysisText,history,tipTitles);
+    const session=applyAnalysisToData(appData,analysis,meetingName,{speakers:sel,my_lines_count:myLines.length});
+    saveData(appData);ignoredSuggestions.clear();dismissedMasteredAlerts.clear();
+    renderAnalysisResult(session.analysis,null,{speakers:session.speakers,my_lines_count:session.my_lines_count});
+    st.textContent='分析完成';st.className='status-text success';renderTips();
+  }catch(err){st.textContent=err.message||'分析失败';st.classList.add('error');}
+  finally{btn.disabled=false;}
+}
+
+
+// ── 进展 Tab ──────────────────────────────────────────────────────
+function renderDimensionScores(){
+  const container=$('dimension-scores'),stats=appData.stats||{};container.innerHTML='';
+  for(let i=1;i<=9;i++){
+    const key=String(i),cnt=(stats.dimensionCounts||{})[key]||0,avg=cnt>0?((stats.dimensionTotals||{})[key]/cnt).toFixed(1):null;
+    const item=document.createElement('div');item.className='dim-score-item';
+    item.innerHTML=`<div class="dim-score-name">${esc(DIMENSION_NAMES[i])}</div><div class="dim-score-val ${avg?'':'empty'}">${avg??'—'}</div>`;
+    container.appendChild(item);
+  }
+}
+function renderScoreChart(sessions){
+  const canvas=$('score-chart'),ctx=canvas.getContext('2d');
+  canvas.width=canvas.offsetWidth||360;const w=canvas.width,h=canvas.height;
+  const pad={top:12,right:12,bottom:22,left:28};ctx.clearRect(0,0,w,h);
+  const chrono=[...sessions].reverse().slice(-20);
+  if(!chrono.length){ctx.fillStyle='#888888';ctx.font='12px sans-serif';ctx.fillText('暂无历史数据',w/2-40,h/2);return;}
+  const cw=w-pad.left-pad.right,ch=h-pad.top-pad.bottom;
+  ctx.strokeStyle='#e0e0e8';ctx.lineWidth=1;
+  for(let i=1;i<=5;i++){const y=pad.top+ch-((i-1)/4)*ch;ctx.beginPath();ctx.moveTo(pad.left,y);ctx.lineTo(w-pad.right,y);ctx.stroke();ctx.fillStyle='#888888';ctx.font='10px sans-serif';ctx.fillText(String(i),4,y+3);}
+  const pts=chrono.map((s,i)=>({x:pad.left+(chrono.length===1?cw/2:(i/(chrono.length-1))*cw),y:pad.top+ch-(((s.overall_score||0)-1)/4)*ch}));
+  ctx.strokeStyle='#5e6ad2';ctx.lineWidth=2;ctx.beginPath();pts.forEach((p,i)=>{if(i===0)ctx.moveTo(p.x,p.y);else ctx.lineTo(p.x,p.y);});ctx.stroke();
+  pts.forEach(p=>{ctx.fillStyle='#5e6ad2';ctx.beginPath();ctx.arc(p.x,p.y,4,0,Math.PI*2);ctx.fill();});
+}
+function renderSessionDetail(session){
+  const el=$('session-detail');if(!session){el.classList.add('hidden');return;}
+  el.classList.remove('hidden');renderAnalysisResult(session.analysis,el,{speakers:session.speakers,my_lines_count:session.my_lines_count});el.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function renderPatternAnalysis(){
+  const unlockEl=$('pattern-unlock'),btnEl=$('pattern-btn'),resultEl=$('pattern-result');
+  const cnt=(appData.sessions||[]).length;
+  if(cnt<3){unlockEl.textContent=`再分析 ${3-cnt} 次后解锁`;unlockEl.classList.remove('hidden');btnEl.classList.add('hidden');}
+  else{unlockEl.classList.add('hidden');btnEl.classList.remove('hidden');}
+  if(appData.pattern_analysis){
+    const p=appData.pattern_analysis;resultEl.classList.remove('hidden');
+    resultEl.innerHTML=`<div class="pattern-scenario best"><strong>最强场景</strong><br/>${esc(p.best_scenario)}</div><div class="pattern-scenario weak"><strong>薄弱场景</strong><br/>${esc(p.weak_scenario)}</div><p class="pattern-phase">最有力量的阶段：${esc(p.strongest_phase)}</p><div class="pattern-summary-text">${esc(p.pattern_summary)}</div><p class="field-label" style="margin-top:0">三个优势</p><div class="pattern-tags">${(p.top3_strengths||[]).map(s=>`<span class="pattern-tag good">${esc(s)}</span>`).join('')}</div><p class="field-label">三个盲点</p><div class="pattern-tags">${(p.top3_blindspots||[]).map(s=>`<span class="pattern-tag bad">${esc(s)}</span>`).join('')}</div><div class="pattern-goal"><div class="pattern-goal-label">未来 30 天专注</div>${esc(p.next_30days)}</div>`;
+  }else{resultEl.classList.add('hidden');resultEl.innerHTML='';}
+}
+function renderProgress(){
+  const tips=appData.tips||[];$('overall-mastery').textContent=averageMastery(tips);
+  const gTips=tips.filter(t=>t.master_level>60&&(t.status||'active')==='active');
+  $('good-tips').innerHTML=gTips.length?gTips.map(t=>`<li>${esc(t.title)} <span style="color:#16a34a">(${t.master_level})</span></li>`).join(''):'<li class="empty">暂无，继续练习</li>';
+  const fTips=tips.filter(t=>t.focus&&(t.status||'active')==='active');
+  $('focus-tips').innerHTML=fTips.length?fTips.map(t=>`<li>${esc(t.title)}</li>`).join(''):'<li class="empty">暂无重点关注</li>';
+  renderDimensionScores();renderScoreChart(appData.sessions||[]);
+  const sessions=appData.sessions||[],listEl=$('session-list');
+  if(!sessions.length){listEl.innerHTML='<li class="empty" style="padding:8px;color:#888">暂无分析记录</li>';$('session-detail').classList.add('hidden');renderPatternAnalysis();return;}
+  listEl.innerHTML=sessions.map(s=>`<li class="session-item" data-id="${s.id}"><div class="session-item-main"><div>${esc(s.meetingName)}</div><div class="session-date">${fmtDate(s.date)}</div>${s.speakers&&s.speakers.length?`<div class="session-speaker-meta">发言人：${esc(s.speakers.join('、'))} · ${s.my_lines_count||0}句发言</div>`:''}</div><div class="session-item-actions"><span class="session-score">${s.overall_score??'—'}</span><button type="button" class="session-delete-btn" data-id="${s.id}">×</button></div></li>`).join('');
+  listEl.querySelectorAll('.session-item').forEach(item=>{
+    item.addEventListener('click',()=>{listEl.querySelectorAll('.session-item').forEach(i=>i.classList.remove('active'));item.classList.add('active');renderSessionDetail(sessions.find(s=>s.id===item.dataset.id));});
+  });
+  listEl.querySelectorAll('.session-delete-btn').forEach(btn=>{
+    btn.addEventListener('click',e=>{e.stopPropagation();const s=sessions.find(x=>x.id===btn.dataset.id);const label=s&&s.meetingName||'未命名会议';if(!confirm(`确定删除「${label}」这条分析记录？\n删除后将回退该次对熟练度和统计的影响。`))return;try{deleteSessionFromData(appData,btn.dataset.id);saveData(appData);$('session-detail').classList.add('hidden');renderProgress();renderTips();}catch(err){alert(err.message||'删除失败');}});
+  });
+  renderPatternAnalysis();
+}
+async function runPatternAnalysis(){
+  const btn=$('pattern-btn'),st=$('pattern-status');btn.disabled=true;st.textContent='正在生成模式分析…';st.className='status-text';
+  try{
+    const config=loadConfig();const result=await analyzePattern(config.apiKey,appData.sessions);
+    appData.pattern_analysis={...result,generatedAt:new Date().toISOString()};saveData(appData);
+    st.textContent='模式分析已更新';st.classList.add('success');renderPatternAnalysis();
+  }catch(err){st.textContent=err.message||'生成失败';st.classList.add('error');}
+  finally{btn.disabled=false;}
+}
+
+// ── 设置 Tab ──────────────────────────────────────────────────────
+function loadSettings(){const cfg=loadConfig();$('api-key').value=cfg.apiKey||'';$('settings-status').textContent='';}
+function saveApiKey(){const k=$('api-key').value.trim();saveConfig({...loadConfig(),apiKey:k});const s=$('settings-status');s.textContent='API Key 已保存';s.className='status-text success';}
+function clearAllData(){
+  if(!confirm('确定清除所有分析记录并重置熟练度？此操作不可恢复。'))return;
+  appData.tips=appData.tips.map(t=>({...t,priority:3,master_level:0,focus:false,status:'active',focus_drill:false}));
+  appData.sessions=[];appData.stats=emptyStats();appData.pattern_analysis=null;saveData(appData);
+  $('settings-status').textContent='数据已清除';$('settings-status').className='status-text success';
+  renderTips();renderProgress();$('analysis-result').classList.add('hidden');$('analyze-status').textContent='';$('pattern-status').textContent='';$('transcript').value='';parseAndRenderSpeakers();
+}
+
+// ── Tip 编辑弹窗 ──────────────────────────────────────────────────
+function openTipEditModal(suggestion,index){
+  pendingSuggestedEdit={...suggestion,_index:index};
+  $('modal-tip-title').value=suggestion.title||'';$('modal-tip-category').value=suggestion.category||'其他';$('modal-tip-detail').value=suggestion.detail||'';$('modal-tip-bad').value=suggestion.example_bad||'';$('modal-tip-good').value=suggestion.example_good||'';
+  $('tip-edit-modal').classList.remove('hidden');
+}
+function closeTipEditModal(){$('tip-edit-modal').classList.add('hidden');pendingSuggestedEdit=null;}
+
+// ── Tab 切换 & 初始化 ─────────────────────────────────────────────
+function switchTab(tabId){
+  document.querySelectorAll('.tab-btn').forEach(btn=>btn.classList.toggle('active',btn.dataset.tab===tabId));
+  document.querySelectorAll('.tab-panel').forEach(panel=>panel.classList.toggle('active',panel.id===`tab-${tabId}`));
+  if(tabId==='tips')renderTips();if(tabId==='progress')renderProgress();if(tabId==='settings')loadSettings();
+}
+
+function init(){
+  document.querySelectorAll('.tab-btn').forEach(btn=>btn.addEventListener('click',()=>switchTab(btn.dataset.tab)));
+  document.querySelectorAll('.tips-status-btn').forEach(btn=>btn.addEventListener('click',()=>{tipsView=btn.dataset.tipsView;closeAllTipMenus();renderTips();}));
+  document.addEventListener('click',closeAllTipMenus);
+  let pt=null;$('transcript').addEventListener('input',()=>{clearTimeout(pt);pt=setTimeout(parseAndRenderSpeakers,200);});
+  $('preview-btn').addEventListener('click',runPreview);
+  $('analyze-btn').addEventListener('click',runAnalyze);
+  $('pattern-btn').addEventListener('click',runPatternAnalysis);
+  $('save-key-btn').addEventListener('click',saveApiKey);
+  $('clear-data-btn').addEventListener('click',clearAllData);
+  $('modal-cancel-btn').addEventListener('click',closeTipEditModal);
+  $('modal-confirm-btn').addEventListener('click',()=>{
+    const fields={title:$('modal-tip-title').value.trim(),category:$('modal-tip-category').value.trim()||'其他',detail:$('modal-tip-detail').value.trim(),example_bad:$('modal-tip-bad').value.trim(),example_good:$('modal-tip-good').value.trim()};
+    if(!fields.title){alert('请填写标题');return;}
+    const maxId=appData.tips.reduce((m,t)=>Math.max(m,t.id),0);
+    appData.tips.push({id:maxId+1,priority:3,master_level:0,focus:false,status:'active',focus_drill:false,...fields});
+    if(pendingSuggestedEdit&&pendingSuggestedEdit._index!==undefined)ignoredSuggestions.add(pendingSuggestedEdit._index);
+    saveData(appData);closeTipEditModal();renderTips();
+    const resultEl=$('analysis-result');
+    if(!resultEl.classList.contains('hidden')){const last=appData.sessions&&appData.sessions[0]&&appData.sessions[0].analysis;if(last)renderAnalysisResult(last,null,{speakers:appData.sessions[0].speakers,my_lines_count:appData.sessions[0].my_lines_count});}
+  });
+  $('tip-edit-modal').querySelector('.modal-backdrop').addEventListener('click',closeTipEditModal);
+  renderTips();
+}
+init();
+</script>
+</body>
+</html>
